@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لـ رهف 💖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: 'Tajawal', sans-serif;
+            transition: background-color 2s ease;
+        }
+
+        /* Animated Background Gradient */
+        #bg-gradient {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #000000 100%);
+            z-index: -2;
+            transition: background 3s ease;
+        }
+        
+        body.unlocked #bg-gradient {
+            background: radial-gradient(circle at center, #4a154b 0%, #1a0518 100%);
+        }
+
+        /* Canvas for magic dust */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Container */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 2rem;
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(0.95);
+            opacity: 0;
+            animation: fadeInCard 1.5s forwards 0.5s;
+        }
+
+        @keyframes fadeInCard {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Heart Animation */
+        .heart-btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 15px rgba(255, 50, 100, 0.5));
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .heart-btn.beat-1 { animation: heartbeat 1s infinite; filter: drop-shadow(0 0 25px rgba(255, 50, 100, 0.8)); }
+        .heart-btn.beat-2 { animation: heartbeat 0.5s infinite; filter: drop-shadow(0 0 40px rgba(255, 50, 100, 1)); transform: scale(1.1); }
+        .heart-btn.exploded { transform: scale(0); opacity: 0; pointer-events: none; }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.15); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.15); }
+            70% { transform: scale(1); }
+        }
+
+        /* Floating tiny hearts generated on click */
+        .floating-heart {
+            position: absolute;
+            color: #ff2a5f;
+            font-size: 24px;
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-150px) scale(1.5) rotate(45deg); opacity: 0; }
+        }
+
+        /* Typing cursor */
+        .cursor::after {
+            content: '|';
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .hidden-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        .hidden-content.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Footer styling */
+        .qais-signature {
+            font-family: 'Amiri', serif;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="text-white h-screen flex flex-col items-center justify-center p-4">
+
+    <div id="bg-gradient"></div>
+    <canvas id="magicCanvas"></canvas>
+
+    <main class="glass-card w-full max-w-lg p-8 md:p-12 text-center relative z-10 flex flex-col items-center justify-center min-h-[400px]">
+        
+        <!-- Step 1: The Interactive Heart -->
+        <div id="interactive-stage" class="flex flex-col items-center w-full">
+            <h1 class="text-2xl md:text-3xl mb-8 font-bold text-pink-100 drop-shadow-lg">إلى حبيبتي رهف...</h1>
+            <p id="instruction-text" class="text-gray-300 mb-6 text-sm md:text-base animate-pulse">
+                اضغطي على القلب 3 مرات لتكتشفي ما بداخله
+            </p>
+
+            <svg id="main-heart" class="heart-btn w-32 h-32 text-pink-500" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            
+            <p id="click-counter" class="mt-4 text-pink-300 font-bold text-xl">0 / 3</p>
+        </div>
+
+        <!-- Step 2: The Hidden Message -->
+        <div id="message-stage" class="hidden-content w-full flex flex-col items-center justify-center space-y-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-purple-300 to-pink-300 mb-4" style="font-family: 'Amiri', serif;">
+                يا أجمل أقداري
+            </h2>
+            <div class="min-h-[120px] md:min-h-[150px]">
+                <p id="typed-text" class="text-lg md:text-xl leading-relaxed text-gray-100 cursor"></p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Personalized Footer -->
+    <footer class="fixed bottom-4 text-center w-full z-10 opacity-70 hover:opacity-100 transition-opacity duration-300">
+        <p class="text-sm text-gray-400">
+            صُنع بحب.. <span class="qais-signature font-bold text-lg ml-1">من إعداد قيس جازي</span>
+        </p>
+    </footer>
+
+    <script>
+        // --- 1. Interactive Heart Logic ---
+        const heartBtn = document.getElementById('main-heart');
+        const clickCounter = document.getElementById('click-counter');
+        const instructionText = document.getElementById('instruction-text');
+        const interactiveStage = document.getElementById('interactive-stage');
+        const messageStage = document.getElementById('message-stage');
+        const typedTextEl = document.getElementById('typed-text');
+        
+        let clicks = 0;
+        const romanticMessage = "منذ أن عرفتك يا رهف، أصبحتِ أنتِ العالم بأسره. لم أكن أعلم أن الحب يمكن أن يكون بهذا العمق وهذه الرقة حتى وجدتك. أنتِ نجمتي المضيئة في سماء حياتي، وأجمل ما كتبه القدر لي. أحبك اليوم، وغداً، وإلى الأبد. ❤️";
+
+        heartBtn.addEventListener('click', (e) => {
+            clicks++;
+            createFloatingHeart(e.clientX, e.clientY);
+            
+            clickCounter.innerText = `${clicks} / 3`;
+
+            if (clicks === 1) {
+                heartBtn.classList.add('beat-1');
+                instructionText.innerText = "نبضات قلبي تتسارع...";
+            } else if (clicks === 2) {
+                heartBtn.classList.remove('beat-1');
+                heartBtn.classList.add('beat-2');
+                instructionText.innerText = "اقتربنا أكثر...";
+                document.body.classList.add('unlocked'); // Change background
+            } else if (clicks === 3) {
+                heartBtn.classList.add('exploded');
+                setTimeout(() => {
+                    interactiveStage.style.display = 'none';
+                    messageStage.classList.add('show');
+                    explodeHearts(e.clientX, e.clientY);
+                    startTyping();
+                }, 400);
+            }
+        });
+
+        // --- 2. Typing Effect ---
+        let i = 0;
+        function startTyping() {
+            if (i < romanticMessage.length) {
+                typedTextEl.innerHTML = romanticMessage.substring(0, i + 1);
+                i++;
+                setTimeout(startTyping, 50); // Speed of typing
+            } else {
+                typedTextEl.classList.remove('cursor'); // Remove cursor when done
+            }
+        }
+
+        // --- 3. Floating Hearts CSS Effect ---
+        function createFloatingHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤';
+            heart.className = 'floating-heart';
+            heart.style.left = `${x - 12}px`;
+            heart.style.top = `${y - 12}px`;
+            
+            // Randomize color slightly
+            const colors = ['#ff2a5f', '#ff7eb3', '#ff65a3'];
+            heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+            
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+        }
+
+        function explodeHearts(x, y) {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const randomX = x + (Math.random() * 200 - 100);
+                    const randomY = y + (Math.random() * 200 - 100);
+                    createFloatingHeart(randomX, randomY);
+                }, i * 50);
+            }
+        }
+
+        // Global click for tiny hearts
+        window.addEventListener('click', (e) => {
+            if(e.target !== heartBtn) {
+                createFloatingHeart(e.clientX, e.clientY);
+            }
+        });
+
+        // --- 4. Magic Canvas (Stardust & Background Stars) ---
+        const canvas = document.getElementById('magicCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let stars = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initStars();
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Background Static Stars
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 150; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.5,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.02
+                });
+            }
+        }
+
+        // Interactive Magic Dust Particles
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 - 1;
+                this.life = 1;
+                this.decay = Math.random() * 0.02 + 0.01;
+                const colors = ['255, 105, 180', '255, 182, 193', '255, 20, 147', '238, 130, 238'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life -= this.decay;
+                this.size -= 0.05;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.color}, ${this.life})`;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = `rgba(${this.color}, 1)`;
+                ctx.fill();
+                ctx.shadowBlur = 0; // reset
+            }
+        }
+
+        // Mouse/Touch tracking
+        let mouse = { x: undefined, y: undefined };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+            for (let i = 0; i < 3; i++) {
+                particles.push(new Particle(mouse.x, mouse.y));
+            }
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            mouse.x = e.touches[0].clientX;
+            mouse.y = e.touches[0].clientY;
+            for (let i = 0; i < 3; i++) {
+                particles.push(new Particle(mouse.x, mouse.y));
+            }
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw background stars
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0) star.speed *= -1;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.alpha)})`;
+                ctx.fill();
+            });
+
+            // Draw interactive particles
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0 || particles[i].size <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+    </script>
+</body>
+</html>
+
